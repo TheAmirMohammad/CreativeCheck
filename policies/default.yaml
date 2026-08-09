@@ -1,0 +1,14 @@
+description: Default policy. Unsafe thresholds from validation PR curve (ADR-0005).
+defaults:
+  unsafe_review: 0.47
+  unsafe_reject: 0.98
+  blur_min: 5
+  blur_action: review
+  max_text_ratio: 0.35
+  text_action: review
+  banned_phrases: ["guaranteed win", "100% free money", "cure"]
+  claims_action: reject
+placements:
+  banner_300x250: {min_width: 300, min_height: 250, aspect_ratio: 1.2, aspect_tolerance: 0.05}
+  leaderboard_728x90: {min_width: 728, min_height: 90, aspect_ratio: 8.0889, aspect_tolerance: 0.05}
+advertisers: {}

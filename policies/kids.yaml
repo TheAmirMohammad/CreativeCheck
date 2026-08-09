@@ -1,0 +1,11 @@
+description: Stricter policy for kids-directed placements.
+defaults:
+  unsafe_review: 0.2
+  unsafe_reject: 0.9
+  blur_min: 5
+  max_text_ratio: 0.25
+  banned_phrases: ["guaranteed win", "100% free money", "cure", "bet now"]
+  claims_action: reject
+placements:
+  banner_300x250: {min_width: 300, min_height: 250, aspect_ratio: 1.2, aspect_tolerance: 0.05}
+advertisers: {}
