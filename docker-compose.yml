@@ -1,0 +1,41 @@
+x-app: &app
+  build: .
+  environment:
+    CC_DATABASE_URL: postgresql+psycopg://cc:cc@db:5432/cc
+    CC_REDIS_URL: redis://redis:6379/0
+    CC_ADMIN_TOKEN: ${CC_ADMIN_TOKEN:-change-me}
+    CC_WEBHOOK_SECRET: ${CC_WEBHOOK_SECRET:-change-me-too}
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: cc, POSTGRES_PASSWORD: cc, POSTGRES_DB: cc}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U cc"], interval: 3s, retries: 20}
+  redis:
+    image: redis:7
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20}
+  api:
+    <<: *app
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz')"]
+      interval: 5s
+      retries: 20
+  worker:
+    <<: *app
+    command: python -m creativecheck.worker
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes: [./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro]
+    ports: ["9090:9090"]
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment: {GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer}
+    volumes: [./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro, ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro]
+    ports: ["3000:3000"]
+
+volumes: {pgdata: {}}
